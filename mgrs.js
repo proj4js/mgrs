@@ -187,7 +187,7 @@ function LLtoUTM(ll) {
   }
 
   // Special zones for Svalbard
-  if (Lat >= 72 && Lat < 84) {
+  if (Lat >= 72 && Lat <= 84) {
     if (Long >= 0 && Long < 9) {
       ZoneNumber = 31;
     }
