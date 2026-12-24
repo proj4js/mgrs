@@ -174,3 +174,17 @@ if (process.env.CHECK_GEOTRANS) {
     });
   });
 }
+
+describe('Svalbard zones at exactly 84°N', () => {
+  // band X includes 84°N, and zones 32X, 34X and 36X do not exist
+  it('uses the widened zones', () => {
+    mgrs.forward([8, 84]).should.equal('31XEP5827830624');
+    mgrs.forward([10, 84]).should.equal('33XVP4172130624');
+    mgrs.forward([22, 84]).should.equal('35XMP4172130624');
+    mgrs.forward([34, 84]).should.equal('37XDP4172130624');
+  });
+  it('keeps the regular zones on either side', () => {
+    mgrs.forward([-1, 84]).slice(0, 3).should.equal('30X');
+    mgrs.forward([42, 84]).slice(0, 3).should.equal('38X');
+  });
+});
