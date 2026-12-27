@@ -543,6 +543,10 @@ half for easting meters, second half for
 northing meters ${mgrsString}`);
   }
 
+  if (/[^0-9]/.test(mgrsString.slice(i))) {
+    throw new Error('MGRSPoint coordinates must contain only digits');
+  }
+
   const sep = remainder / 2;
 
   let sepEasting = 0;
