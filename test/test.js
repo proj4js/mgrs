@@ -56,6 +56,15 @@ describe ('third mgrs set', () => {
 });
 
 describe ('data validation', () => {
+  it('inverse rejects a UUID instead of returning NaN', () => {
+    (() => mgrs.inverse('1fcd3c38-ef3d-462d-8fd4-6191bde89736')).should.throw(Error);
+  });
+  it('inverse rejects a partially numeric easting', () => {
+    (() => mgrs.inverse('33UXP1A23')).should.throw(Error);
+  });
+  it('toPoint rejects a partially numeric northing', () => {
+    (() => mgrs.toPoint('33UXP123A')).should.throw(Error);
+  });
   describe('toPoint function', () => {
     it('toPoint throws an error when a blank string is passed in', () => {
       try {
