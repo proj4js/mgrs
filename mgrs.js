@@ -504,6 +504,9 @@ function decode(mgrsString) {
   }
 
   const zoneNumber = parseInt(sb, 10);
+  if (zoneNumber < 1 || zoneNumber > 60) {
+    throw new Error(`zone number ${zoneNumber} not in 1-60: ${mgrsString}`);
+  }
 
   if (i === 0 || i + 3 > length) {
     // A good MGRS string has to be 4-5 digits long,
@@ -582,7 +585,6 @@ function getEastingFromChar(e, set) {
   // column
   let curCol = SET_ORIGIN_COLUMN_LETTERS.charCodeAt(set - 1);
   let eastingValue = 100000;
-  let rewindMarker = false;
 
   while (curCol !== e.charCodeAt(0)) {
     curCol++;
@@ -592,14 +594,11 @@ function getEastingFromChar(e, set) {
     if (curCol === O) {
       curCol++;
     }
-    if (curCol > Z) {
-      if (rewindMarker) {
-        throw new Error(`Bad character: ${e}`);
-      }
-      curCol = A;
-      rewindMarker = true;
-    }
     eastingValue += 100000;
+    // each set uses 8 of the 24 column letters (100 km to 800 km)
+    if (eastingValue > 800000) {
+      throw new Error(`100km column letter ${e} not used in zone set ${set}`);
+    }
   }
 
   return eastingValue;
