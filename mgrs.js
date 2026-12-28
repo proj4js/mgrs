@@ -505,7 +505,7 @@ function decode(mgrsString) {
 
   const zoneNumber = parseInt(sb, 10);
   if (zoneNumber < 1 || zoneNumber > 60) {
-    throw new Error(`MGRSPoint zone number ${zoneNumber} not in 1-60: ${mgrsString}`);
+    throw new Error(`zone number ${zoneNumber} not in 1-60: ${mgrsString}`);
   }
 
   if (i === 0 || i + 3 > length) {
@@ -526,11 +526,6 @@ function decode(mgrsString) {
   const set = get100kSetForZone(zoneNumber);
 
   const east100k = getEastingFromChar(hunK.charAt(0), set);
-  // each zone uses 8 of the 24 column letters (100 km to 800 km); a letter
-  // from another zone used to give an easting of up to 2,400 km
-  if (east100k > 800000) {
-    throw new Error(`MGRSPoint 100km column letter ${hunK.charAt(0)} not used in zone ${zoneNumber}: ${mgrsString}`);
-  }
   let north100k = getNorthingFromChar(hunK.charAt(1), set);
 
   // We have a bug where the northing may be 2000000 too low.
@@ -590,7 +585,6 @@ function getEastingFromChar(e, set) {
   // column
   let curCol = SET_ORIGIN_COLUMN_LETTERS.charCodeAt(set - 1);
   let eastingValue = 100000;
-  let rewindMarker = false;
 
   while (curCol !== e.charCodeAt(0)) {
     curCol++;
@@ -600,14 +594,11 @@ function getEastingFromChar(e, set) {
     if (curCol === O) {
       curCol++;
     }
-    if (curCol > Z) {
-      if (rewindMarker) {
-        throw new Error(`Bad character: ${e}`);
-      }
-      curCol = A;
-      rewindMarker = true;
-    }
     eastingValue += 100000;
+    // each set uses 8 of the 24 column letters (100 km to 800 km)
+    if (eastingValue > 800000) {
+      throw new Error(`100km column letter ${e} not used in zone set ${set}`);
+    }
   }
 
   return eastingValue;
