@@ -91,10 +91,10 @@ export function forward(ll, accuracy) {
   }
 
   const [ lon, lat ] = ll;
-  if (lon < -180 || lon > 180) {
+  if (!Number.isFinite(lon) || lon < -180 || lon > 180) {
     throw new TypeError(`forward received an invalid longitude of ${lon}`);
   }
-  if (lat < -90 || lat > 90) {
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
     throw new TypeError(`forward received an invalid latitude of ${lat}`);
   }
 
