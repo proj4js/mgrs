@@ -74,6 +74,11 @@ describe ('data validation', () => {
     });
   });
   describe('forward function', () => {
+    it('rejects missing and NaN coordinates before projection', () => {
+      for (const point of [[NaN, 0], [0, NaN], [0], [], [null, 0]]) {
+        (() => mgrs.forward(point)).should.throw(TypeError, /invalid (longitude|latitude)/);
+      }
+    });
     it('forward throws an error when array of strings passed in', () => {
       try {
         mgrs.forward(['40', '40']);
@@ -174,11 +179,3 @@ if (process.env.CHECK_GEOTRANS) {
     });
   });
 }
-
-describe('forward coordinate validation', () => {
-  it('rejects missing and NaN coordinates before projection', () => {
-    for (const point of [[NaN, 0], [0, NaN], [0], [], [null, 0]]) {
-      (() => mgrs.forward(point)).should.throw(TypeError, /invalid (longitude|latitude)/);
-    }
-  });
-});
